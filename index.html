@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queens — Daily Puzzle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">♛ Queens</div>
+      <div class="header-right">
+        <span id="date-label"></span>
+        <button class="icon-btn" id="rules-btn" title="How to play">?</button>
+        <button class="icon-btn" id="share-btn" title="Share puzzle">↗</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="puzzle-meta">
+      <div class="meta-pill" id="puzzle-label">Daily #<span id="puzzle-num"></span></div>
+      <div class="meta-pill" id="size-pill"></div>
+    </div>
+
+    <div id="board-wrap">
+      <div id="board"></div>
+    </div>
+
+    <div id="status-bar">
+      <span id="status-text"></span>
+    </div>
+
+    <div id="controls">
+      <button class="btn" id="reset-btn">Reset</button>
+      <button class="btn" id="hint-btn">Hint</button>
+      <button class="btn primary" id="new-btn">New Puzzle</button>
+    </div>
+
+    <div id="win-banner" class="hidden">
+      <div class="win-inner">
+        <div class="win-crown">♛</div>
+        <h2>Solved!</h2>
+        <p id="win-stats"></p>
+        <button class="btn primary" id="win-share-btn">Share result</button>
+      </div>
+    </div>
+
+    <div id="leaderboard-section">
+      <h3>Today's Leaderboard</h3>
+      <div id="leaderboard-list"><div class="lb-loading">Loading…</div></div>
+      <div id="submit-row" class="hidden">
+        <input type="text" id="name-input" placeholder="Your name" maxlength="24" />
+        <button class="btn primary" id="submit-btn">Submit score</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Rules modal -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal">
+      <button class="modal-close" id="modal-close-btn">✕</button>
+      <h2>How to play</h2>
+      <ul>
+        <li><strong>Click once</strong> — mark a cell with ✕ (not a queen here)</li>
+        <li><strong>Click twice</strong> — place a ♛ crown</li>
+        <li><strong>Click three times</strong> — clear the cell</li>
+      </ul>
+      <h3>Rules</h3>
+      <ul>
+        <li>One crown per <strong>row</strong></li>
+        <li>One crown per <strong>column</strong></li>
+        <li>One crown per <strong>color region</strong></li>
+        <li>Crowns may <strong>not touch</strong> — not even diagonally</li>
+      </ul>
+      <p class="modal-note">Every puzzle has exactly one solution.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script src="puzzle.js"></script>
+  <script src="leaderboard.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
