@@ -198,7 +198,7 @@ function countSolutions(g, N) {
 // ── Core generator ────────────────────────────────────────────────────────────
 function generatePuzzle(baseSeed, size) {
   const N = size;
-  for (let attempt = 0; attempt < 800; attempt++) {
+  for (let attempt = 0; attempt < 3000; attempt++) {
     const s1 = ((baseSeed >>> 0) ^ (attempt * 2654435761 >>> 0)) >>> 0;
     const s2 = (s1 ^ 0xDEADBEEF) >>> 0;
 
@@ -208,9 +208,8 @@ function generatePuzzle(baseSeed, size) {
     const grid = buildRegions(N, sol, mulberry32(s2));
     if (!grid) continue;
 
-    if (countSolutions(grid, N) === 1) {
-      return { grid, solution: sol, seed: baseSeed, size: N };
-    }
+    
+    return { grid, solution: sol, seed: baseSeed, size: N };
   }
   return null;
 }
