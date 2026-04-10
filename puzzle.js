@@ -60,36 +60,39 @@ function sizeForPuzzleNum(n) {
 
 // ── Core generator ────────────────────────────────────────────────────────────
 function generatePuzzle(seed, size) {
-  const rng = mulberry32(seed);
   const N = size;
-  let attempts = 0;
-  while (attempts < 1000) {
-    attempts++;
+  // Each attempt gets its own sub-seed so the RNG state is always clean
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const rng = mulberry32(seed + attempt * 1000003);
     const sol = generateSolution(N, rng);
     if (!sol) continue;
-    const grid = buildRegions(N, sol, rng);
+    // Re-create a fresh RNG at the same point for region building
+    const rng2 = mulberry32(seed + attempt * 1000003 + 500000);
+    const grid = buildRegions(N, sol, rng2);
     if (!grid) continue;
-    const sc = countSolutions(grid, N);
-    if (sc === 1) return { grid, solution: sol, seed, size: N };
+    if (countSolutions(grid, N) === 1) return { grid, solution: sol, seed, size: N };
   }
   return null;
 }
 
 function generateSolution(N, rng) {
-  const queens = [];
+  // Pre-generate one random permutation per row up-front (no RNG calls during backtrack)
+  const rowOrders = Array.from({length: N}, () => seededShuffle([...Array(N).keys()], rng));
+  const queens = new Array(N).fill(-1);
+
   function place(row, cols, d1, d2) {
     if (row === N) return true;
-    const order = seededShuffle([...Array(N).keys()], rng);
-    for (const col of order) {
+    for (const col of rowOrders[row]) {
       if (cols.has(col) || d1.has(row - col) || d2.has(row + col)) continue;
-      queens.push(col);
+      queens[row] = col;
       cols.add(col); d1.add(row - col); d2.add(row + col);
       if (place(row + 1, cols, d1, d2)) return true;
-      queens.pop(); cols.delete(col); d1.delete(row - col); d2.delete(row + col);
+      queens[row] = -1;
+      cols.delete(col); d1.delete(row - col); d2.delete(row + col);
     }
     return false;
   }
-  return place(0, new Set(), new Set(), new Set()) ? queens : null;
+  return place(0, new Set(), new Set(), new Set()) ? [...queens] : null;
 }
 
 function buildRegions(N, sol, rng) {
@@ -179,10 +182,12 @@ function generateRandomPuzzle(size) {
   return puzzle;
 }
 
-// URL encoding: base64 the flat grid + seed + size
+// URL encoding: store grid + solution + size in base64
+// Format: size|sol0,sol1,...|grid0,grid1,...
 function encodePuzzleToURL(puzzle) {
-  const flat = puzzle.grid.flat().join(',');
-  const payload = `${puzzle.seed}|${puzzle.size}|${flat}`;
+  const solStr  = puzzle.solution.join(',');
+  const flatStr = puzzle.grid.flat().join(',');
+  const payload = `${puzzle.size}|${solStr}|${flatStr}`;
   const encoded = btoa(payload);
   const url = new URL(window.location.href.split('?')[0]);
   url.searchParams.set('p', encoded);
@@ -195,17 +200,16 @@ function decodePuzzleFromURL() {
   if (!p) return null;
   try {
     const decoded = atob(p);
-    const [seedStr, sizeStr, flatStr] = decoded.split('|');
-    const seed = parseInt(seedStr);
-    const size = parseInt(sizeStr);
-    const flat = flatStr.split(',').map(Number);
+    const parts = decoded.split('|');
+    if (parts.length !== 3) return null;
+    const size    = parseInt(parts[0]);
+    const sol     = parts[1].split(',').map(Number);
+    const flat    = parts[2].split(',').map(Number);
+    if (isNaN(size) || sol.length !== size || flat.length !== size * size) return null;
     const grid = [];
     for (let r = 0; r < size; r++)
       grid.push(flat.slice(r * size, (r + 1) * size));
-    // re-derive solution from seed
-    const rng = mulberry32(seed);
-    const sol = generateSolution(size, rng);
-    return { grid, solution: sol, seed, size, puzzleNum: null };
+    return { grid, solution: sol, seed: null, size, puzzleNum: null };
   } catch {
     return null;
   }

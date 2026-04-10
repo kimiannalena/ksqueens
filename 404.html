@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <script>
+    // Preserve query string when GitHub Pages 404s on a direct URL visit
+    const q = window.location.search;
+    window.location.replace('/' + (q ? q : ''));
+  </script>
+</head>
+<body></body>
+</html>
